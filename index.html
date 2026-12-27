@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KawaiiChat ✨ Real-Time Anime Chat & AI Companion</title>
+  <!-- Cute Angel Mika-chan Favicon -->
+  <link id="app-favicon" rel="icon" type="image/png" href="11201.png" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'Quicksand', 'sans-serif'],
+            display: ['Quicksand', 'Nunito', 'sans-serif'],
+          },
+          colors: {
+            sakura: {
+              50: '#fff5f8',
+              100: '#ffe4ed',
+              200: '#ffc9dc',
+              300: '#ff9ec2',
+              400: '#ff6ba3',
+              500: '#f43f85',
+            },
+            lavender: {
+              50: '#f7f4ff',
+              100: '#ede6ff',
+              200: '#dcd0ff',
+              300: '#c2abff',
+              400: '#9e7aff',
+            },
+            skysoft: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              400: '#38bdf8',
+            },
+            cream: '#fffaf5',
+          },
+          boxShadow: {
+            'kawaii': '0 10px 30px -10px rgba(244, 63, 133, 0.18), 0 4px 12px -4px rgba(158, 122, 255, 0.12)',
+            'soft': '0 4px 16px -2px rgba(244, 114, 182, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #fffaf5;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 201, 220, 0.45) 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, rgba(220, 208, 255, 0.45) 0%, transparent 34%),
+        radial-gradient(circle at 80% 85%, rgba(186, 230, 253, 0.45) 0%, transparent 36%),
+        radial-gradient(circle at 15% 88%, rgba(255, 228, 237, 0.5) 0%, transparent 30%);
+      background-attachment: fixed;
+    }
+
+    .sakura-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M20 18c2-4 6-4 8 0-2 4-6 4-8 0zm42 36c2-4 6-4 8 0-2 4-6 4-8 0z' fill='%23ffc9dc' fill-opacity='0.35'/%3E%3Ccircle cx='58' cy='22' r='2' fill='%23dcd0ff' fill-opacity='0.45'/%3E%3Ccircle cx='18' cy='58' r='2.5' fill='%23bae6fd' fill-opacity='0.45'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 228, 237, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 158, 194, 0.65); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(244, 63, 133, 0.6); }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-pop { animation: popIn 0.22s ease-out forwards; }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    .typing-dot:nth-child(1) { animation: bounceDot 1.2s infinite ease-in-out 0s; }
+    .typing-dot:nth-child(2) { animation: bounceDot 1.2s infinite ease-in-out 0.2s; }
+    .typing-dot:nth-child(3) { animation: bounceDot 1.2s infinite ease-in-out 0.4s; }
+
+    .emoji-btn:hover { transform: scale(1.25); }
+    .reaction-pill { transition: transform 0.15s ease, background-color 0.15s ease; }
+    .reaction-pill:hover { transform: translateY(-1px); }
+
+    .ai-content a { color: #e11d74; text-decoration: underline; font-weight: 700; }
+    .ai-content ul { list-style-type: disc; margin-left: 1.25rem; margin-top: 0.35rem; margin-bottom: 0.35rem; }
+    .ai-content p + p { margin-top: 0.45rem; }
+    .ai-content code { background: rgba(255, 228, 237, 0.7); padding: 0.1rem 0.35rem; border-radius: 0.4rem; font-size: 0.85em; }
+  </style>
+</head>
+<body class="h-screen overflow-hidden text-slate-700 sakura-pattern">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-4 right-4 z-[90] hidden items-center gap-2 rounded-2xl bg-white/95 backdrop-blur border border-sakura-200 px-4 py-2.5 shadow-kawaii text-sm font-bold text-slate-700">
+    <span id="toast-icon">🌸</span>
+    <span id="toast-text">Welcome!</span>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- WELCOME / SIGN-IN MODAL (NO PFP PICKER ON LOGIN)      -->
+  <!-- ===================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sakura-100/60 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-white/95 rounded-[2rem] border-2 border-sakura-200 shadow-kawaii p-6 sm:p-8 relative overflow-hidden">
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-lavender-200/50 blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-sakura-200/50 blur-2xl pointer-events-none"></div>
+
+      <div class="relative text-center mb-6">
+        <div class="mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-sakura-100 via-white to-lavender-100 border-4 border-white shadow-kawaii flex items-center justify-center mb-3 overflow-hidden" id="auth-mascot-wrap"></div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-sakura-500 via-purple-500 to-sky-500 bg-clip-text text-transparent">
+          KawaiiChat ✨
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 font-semibold mt-1">
+          Cute real-time rooms • Games, Anime, Music &amp; Mika-chan AI
+        </p>
+      </div>
+
+      <!-- Google / Gmail Login Button -->
+      <button
+        id="google-signin-btn"
+        type="button"
+        class="relative w-full py-3 rounded-2xl bg-white hover:bg-sakura-50 border-2 border-sakura-200 shadow-soft text-slate-700 font-extrabold text-sm transition active:scale-[0.98] flex items-center justify-center gap-2.5 mb-3"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M12 5.04c1.94 0 3.68.67 5.05 1.98l3.77-3.77C18.54 1.13 15.55 0 12 0 7.31 0 3.25 2.69 1.28 6.6l4.41 3.42C6.73 7.06 9.15 5.04 12 5.04z"/>
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.87 3.01c2.26-2.09 3.55-5.17 3.55-8.83z"/>
+          <path fill="#FBBC05" d="M5.69 14.02c-.25-.74-.39-1.53-.39-2.34s.14-1.6.39-2.34L1.28 5.92C.46 7.55 0 9.38 0 11.68s.46 4.13 1.28 5.76l4.41-3.42z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.13 0-5.78-2.11-6.73-4.96L.86 17.7C2.84 21.61 7.1 24 12 24z"/>
+        </svg>
+        <span>Sign in with Google / Gmail</span>
+      </button>
+
+      <div class="relative flex items-center gap-2 my-3">
+        <div class="flex-1 h-px bg-sakura-200/70"></div>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">or enter with nickname</span>
+        <div class="flex-1 h-px bg-sakura-200/70"></div>
+      </div>
+
+      <form id="auth-form" class="relative space-y-3.5">
+        <div>
+          <label for="display-name-input" class="block text-xs font-extrabold uppercase tracking-wider text-sakura-500 mb-1.5 ml-1">
+            Your Nickname or Email
+          </label>
+          <input
+            id="display-name-input"
+            type="text"
+            maxlength="40"
+            placeholder="e.g., SakuraChan, NarutoBro..."
+            class="w-full px-4 py-2.5 rounded-2xl bg-sakura-50 border-2 border-sakura-200/80 focus:border-sakura-400 focus:ring-4 focus:ring-sakura-100 outline-none text-sm font-semibold text-slate-700 placeholder:text-slate-400 transition"
+          />
+        </div>
+
+        <button
+          id="join-chat-btn"
+          type="submit"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-sakura-400 via-pink-500 to-lavender-400 hover:brightness-105 text-white font-extrabold text-sm shadow-kawaii transition active:scale-[0.98] flex items-center justify-center gap-2"
+        >
+          <span>Enter KawaiiChat ✨</span>
+        </button>
+
+        <p id="auth-error" class="hidden text-center text-xs font-bold text-rose-500 bg-rose-50 border border-rose-200 rounded-xl p-2.5 leading-snug"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- POST-LOGIN PROFILE / CHOOSE ANIME PFP MODAL           -->
+  <!-- ===================================================== -->
+  <div id="profile-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-white rounded-[2rem] border-2 border-sakura-200 shadow-kawaii p-6 relative">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="profile-modal-title" class="font-display text-lg font-extrabold text-slate-800">Choose Your Anime PFP ✨</h3>
+        <button id="close-profile-btn" type="button" class="p-1.5 rounded-xl hover:bg-sakura-50 text-slate-400 hover:text-sakura-500 transition">✕</button>
+      </div>
+
+      <div class="flex items-center gap-3 p-3 rounded-2xl bg-sakura-50/70 border border-sakura-100 mb-4">
+        <div id="profile-modal-avatar" class="w-14 h-14 rounded-2xl border-2 border-white shadow-soft overflow-hidden shrink-0 bg-sakura-100"></div>
+        <div class="min-w-0 flex-1">
+          <p id="profile-modal-name" class="font-extrabold text-slate-800 truncate">Friend</p>
+          <p id="profile-modal-email" class="text-xs font-semibold text-slate-500 truncate">Pick your anime avatar below!</p>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-sakura-500 mb-1.5 ml-1">Display Name</label>
+        <input id="profile-name-input" type="text" maxlength="24" class="w-full px-3.5 py-2 rounded-2xl bg-sakura-50 border border-sakura-200 focus:border-sakura-400 outline-none text-sm font-semibold" />
+      </div>
+
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sakura-500 ml-1">10 Cute Anime PFPs</span>
+          <label class="cursor-pointer text-xs font-extrabold text-purple-600 hover:text-purple-700 bg-lavender-50 hover:bg-lavender-100 border border-lavender-200 px-2.5 py-1 rounded-xl transition">
+            📁 Upload Photo
+            <input id="custom-pfp-input" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <div id="profile-avatar-grid" class="grid grid-cols-5 gap-2"></div>
+        <button id="use-google-photo-btn" type="button" class="hidden mt-2.5 w-full py-2 rounded-xl bg-skysoft-50 hover:bg-skysoft-100 border border-skysoft-200 text-sky-600 text-xs font-extrabold transition">
+          Use my Google account photo
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="skip-profile-btn" type="button" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-sm transition">
+          Skip
+        </button>
+        <button id="save-profile-btn" type="button" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-sakura-400 to-lavender-400 hover:brightness-105 text-white font-extrabold text-sm shadow-soft transition">
+          Save &amp; Start Chatting 🌸
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- 18+ AGE CONFIRMATION GATE MODAL                       -->
+  <!-- ===================================================== -->
+  <div id="age-gate-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white rounded-[2rem] border-2 border-rose-200 shadow-kawaii p-6 text-center">
+      <div class="mx-auto w-16 h-16 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center text-3xl mb-3 shadow-sm">
+        🔞
+      </div>
+      <h3 class="font-display text-xl font-extrabold text-slate-800">18+ Room Check</h3>
+      <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+        The <span class="font-bold text-rose-500">#18+</span> room is for mature, respectful adult conversations only. Please confirm you are 18 years or older to enter.
+      </p>
+      <div class="flex items-center gap-2.5 mt-6">
+        <button id="age-cancel-btn" type="button" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm transition">
+          Take me back
+        </button>
+        <button id="age-confirm-btn" type="button" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-rose-400 to-sakura-500 hover:brightness-105 text-white font-bold text-sm shadow-soft transition">
+          Yes, I'm 18+
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- CREATE CUSTOM ROOM MODAL                              -->
+  <!-- ===================================================== -->
+  <div id="create-room-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/35 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white rounded-[2rem] border-2 border-lavender-200 shadow-kawaii p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-lg font-extrabold text-slate-800">Create New Room ✨</h3>
+        <button id="close-create-room-btn" type="button" class="p-1.5 rounded-xl hover:bg-sakura-50 text-slate-400 hover:text-sakura-500 transition">✕</button>
+      </div>
+      <form id="create-room-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-extrabold text-sakura-500 uppercase mb-1 ml-1">Room Name</label>
+          <input id="new-room-name" type="text" required maxlength="24" placeholder="e.g., kpop-fans" class="w-full px-3.5 py-2.5 rounded-2xl bg-sakura-50 border border-sakura-200 focus:border-sakura-400 outline-none text-sm font-semibold" />
+        </div>
+        <div class="flex gap-2">
+          <div class="w-20">
+            <label class="block text-xs font-extrabold text-sakura-500 uppercase mb-1 ml-1">Icon</label>
+            <input id="new-room-icon" type="text" maxlength="2" value="💬" class="w-full px-3 py-2.5 rounded-2xl bg-sakura-50 border border-sakura-200 text-center text-base outline-none" />
+          </div>
+          <div class="flex-1">
+            <label class="block text-xs font-extrabold text-sakura-500 uppercase mb-1 ml-1">Description</label>
+            <input id="new-room-desc" type="text" maxlength="60" placeholder="What's this room about?" class="w-full px-3.5 py-2.5 rounded-2xl bg-sakura-50 border border-sakura-200 focus:border-sakura-400 outline-none text-sm font-semibold" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-lavender-400 to-sakura-400 text-white font-extrabold text-sm shadow-soft hover:brightness-105 transition">
+          Create Room 🌸
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- MAIN APP LAYOUT                                       -->
+  <!-- ===================================================== -->
+  <div id="app-shell" class="hidden h-full w-full flex p-0 sm:p-3 gap-0 sm:gap-3">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/25 backdrop-blur-[2px] z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside
+      id="sidebar"
+      class="fixed lg:static inset-y-0 left-0 z-40 w-[280px] sm:w-72 bg-white/90 backdrop-blur-md lg:rounded-[1.75rem] border-r lg:border-2 border-sakura-200/80 shadow-kawaii flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out"
+    >
+      <div class="p-4 border-b border-sakura-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sakura-100 to-lavender-100 border-2 border-white shadow-soft flex items-center justify-center shrink-0 overflow-hidden" id="sidebar-brand-mascot"></div>
+          <div>
+            <h1 class="font-display font-extrabold text-lg leading-tight bg-gradient-to-r from-sakura-500 to-purple-500 bg-clip-text text-transparent">
+              KawaiiChat
+            </h1>
+            <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-500">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="online-count-badge">1 online</span>
+              <span id="sync-mode-badge" class="text-[9px] px-1.5 py-0.5 rounded-full bg-sakura-50 text-sakura-500 border border-sakura-100 ml-1">Live</span>
+            </div>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden p-2 rounded-xl hover:bg-sakura-50 text-slate-400">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-4">
+        <div>
+          <div class="flex items-center justify-between px-2 mb-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sakura-400">Chat Rooms</span>
+            <button id="open-create-room-btn" title="Create custom room" class="px-2 py-0.5 rounded-lg bg-sakura-50 hover:bg-sakura-100 text-sakura-500 text-xs font-extrabold transition">
+              + New
+            </button>
+          </div>
+          <nav id="room-list" class="space-y-1.5"></nav>
+        </div>
+
+        <div class="mx-1 p-3.5 rounded-2xl bg-gradient-to-br from-lavender-50 via-white to-skysoft-50 border border-lavender-200/80 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-1.5">
+            <div id="sidebar-ai-pfp" class="w-8 h-8 rounded-xl border-2 border-white shadow-sm overflow-hidden shrink-0"></div>
+            <div>
+              <span class="block text-xs font-extrabold text-purple-600 leading-tight">Mika-chan AI</span>
+              <span class="text-[10px] font-bold text-sakura-400">Angel Icon • Live AI ✨</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed font-semibold">
+            Chat in <span class="text-purple-500">@KawaiiAI</span> or tag <span class="px-1 py-0.5 rounded bg-lavender-100 text-purple-600 font-bold">@Mika-chan</span> in any room for live web-connected answers!
+          </p>
+        </div>
+      </div>
+
+      <!-- User Profile Footer -->
+      <div class="p-3 border-t border-sakura-100 bg-sakura-50/50 lg:rounded-b-[1.6rem]">
+        <div class="flex items-center justify-between gap-2">
+          <button id="open-profile-btn" type="button" title="Edit profile & anime PFP" class="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-2xl p-1 -m-1 hover:bg-white/70 transition">
+            <div id="user-avatar-display" class="w-10 h-10 rounded-2xl border-2 border-white shadow-sm shrink-0 overflow-hidden bg-sakura-100 flex items-center justify-center"></div>
+            <div class="min-w-0">
+              <p id="user-name-display" class="text-sm font-extrabold text-slate-700 truncate">Friend</p>
+              <p id="user-email-display" class="text-[10px] font-bold text-sakura-400 truncate">Tap to change PFP ✨</p>
+            </div>
+          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="sound-toggle-btn" type="button" title="Toggle message sound" class="p-2 rounded-xl bg-white hover:bg-sakura-100 border border-sakura-100 text-sm transition shadow-sm">
+              🔔
+            </button>
+            <button id="sign-out-btn" type="button" title="Sign out" class="p-2 rounded-xl bg-white hover:bg-rose-50 border border-sakura-100 text-slate-500 hover:text-rose-500 transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CHAT PANEL -->
+    <main class="flex-1 flex flex-col min-w-0 bg-white/85 backdrop-blur-md sm:rounded-[1.75rem] sm:border-2 border-sakura-200/80 shadow-kawaii overflow-hidden relative">
+      <header class="h-16 px-4 sm:px-6 border-b border-sakura-100 bg-white/80 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="open-sidebar-btn" type="button" class="lg:hidden p-2 -ml-1 rounded-xl bg-sakura-50 hover:bg-sakura-100 text-sakura-500 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div id="active-room-icon" class="w-10 h-10 rounded-2xl bg-sakura-100 border border-sakura-200 flex items-center justify-center text-xl shrink-0 overflow-hidden">
+            🌸
+          </div>
+          <div class="min-w-0">
+            <h2 id="active-room-title" class="font-display font-extrabold text-base sm:text-lg text-slate-800 truncate leading-tight">
+              Anime
+            </h2>
+            <p id="active-room-desc" class="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">
+              Talk about your favorite shows, waifus &amp; manga!
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="quick-ai-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-lavender-100 to-skysoft-100 hover:from-lavender-200 hover:to-skysoft-200 border border-lavender-200 text-purple-600 text-xs font-extrabold transition">
+            <span>✨</span>
+            <span>Ask Mika-chan</span>
+          </button>
+          <span id="msg-count-pill" class="px-2.5 py-1 rounded-full bg-sakura-50 border border-sakura-200/70 text-[11px] font-extrabold text-sakura-500">
+            0 msgs
+          </span>
+        </div>
+      </header>
+
+      <!-- Messages Feed -->
+      <div id="messages-feed" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-4"></div>
+
+      <!-- AI Typing Indicator -->
+      <div id="ai-typing-indicator" class="hidden px-4 sm:px-6 pb-2">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-lavender-50 to-sakura-50 border border-lavender-200 text-xs font-bold text-purple-600 shadow-sm">
+          <div id="typing-ai-pfp" class="w-6 h-6 rounded-full border border-white shadow-sm overflow-hidden shrink-0"></div>
+          <span>Mika-chan is searching &amp; typing</span>
+          <span class="flex items-center gap-1 ml-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-400 typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-sakura-400 typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 typing-dot"></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- @Mention Autocomplete Popup -->
+      <div id="mention-popup" class="hidden absolute bottom-[5.8rem] left-3 sm:left-6 z-30 w-64 bg-white/95 backdrop-blur-md rounded-2xl border-2 border-sakura-200 shadow-kawaii p-1.5">
+        <button id="mention-mika-option" type="button" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-sakura-50 text-left transition">
+          <div id="mention-ai-pfp" class="w-9 h-9 rounded-xl border-2 border-white shadow-sm overflow-hidden shrink-0"></div>
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-purple-600 leading-tight">@Mika-chan ✨</p>
+            <p class="text-[10px] font-semibold text-slate-500 truncate">Tag AI for live web answers</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Emoji Picker Popover -->
+      <div id="emoji-picker-popover" class="hidden absolute bottom-20 left-3 sm:left-6 z-30 w-[300px] sm:w-[340px] bg-white/95 backdrop-blur-md rounded-3xl border-2 border-sakura-200 shadow-kawaii overflow-hidden">
+        <div class="p-2.5 border-b border-sakura-100 bg-sakura-50/70">
+          <input id="emoji-search-input" type="text" placeholder="Search emojis..." class="w-full px-3 py-1.5 rounded-xl bg-white border border-sakura-200 text-xs font-semibold outline-none focus:border-sakura-400" />
+          <div id="emoji-category-tabs" class="flex items-center gap-1 mt-2 overflow-x-auto pb-0.5"></div>
+        </div>
+        <div id="emoji-grid" class="p-2.5 h-48 overflow-y-auto grid grid-cols-7 gap-1 text-xl"></div>
+      </div>
+
+      <!-- Message Composer -->
+      <footer class="p-3 sm:p-4 border-t border-sakura-100 bg-white/90 shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto">
+            <button id="tag-mika-chip" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-sakura-50 to-lavender-50 hover:from-sakura-100 hover:to-lavender-100 border border-sakura-200 text-[11px] font-extrabold text-purple-600 transition active:scale-95 shrink-0">
+              <span>✨</span>
+              <span>@Mika-chan</span>
+            </button>
+            <div class="flex items-center gap-1 pl-1">
+              <button type="button" class="quick-emoji-btn text-base hover:scale-125 transition px-1" data-emoji="❤️">❤️</button>
+              <button type="button" class="quick-emoji-btn text-base hover:scale-125 transition px-1" data-emoji="😂">😂</button>
+              <button type="button" class="quick-emoji-btn text-base hover:scale-125 transition px-1" data-emoji="🔥">🔥</button>
+              <button type="button" class="quick-emoji-btn text-base hover:scale-125 transition px-1" data-emoji="🌸">🌸</button>
+              <button type="button" class="quick-emoji-btn text-base hover:scale-125 transition px-1" data-emoji="🥺">🥺</button>
+            </div>
+          </div>
+          <span class="hidden sm:inline text-[10px] font-semibold text-slate-400 shrink-0">Works in every room!</span>
+        </div>
+
+        <form id="message-form" class="flex items-end gap-2">
+          <button id="emoji-toggle-btn" type="button" title="Insert Emoji" class="h-11 w-11 rounded-2xl bg-sakura-50 hover:bg-sakura-100 border-2 border-sakura-200/70 text-xl flex items-center justify-center transition active:scale-95 shrink-0">
+            😊
+          </button>
+
+          <div class="relative flex-1">
+            <textarea
+              id="message-input"
+              rows="1"
+              maxlength="1200"
+              placeholder="Say something cute... (tag @Mika-chan for AI)"
+              class="w-full pl-4 pr-9 py-2.5 rounded-2xl bg-sakura-50/80 border-2 border-sakura-200/70 focus:border-sakura-400 focus:bg-white focus:ring-4 focus:ring-sakura-100 outline-none text-sm font-semibold text-slate-700 placeholder:text-slate-400 resize-none max-h-28 transition leading-snug"
+            ></textarea>
+            <button id="clear-input-btn" type="button" title="Clear message" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-sakura-200/70 hover:bg-sakura-300 text-sakura-600 text-xs font-bold flex items-center justify-center transition">
+              ✕
+            </button>
+          </div>
+
+          <button id="send-btn" type="submit" class="h-11 px-4 sm:px-5 rounded-2xl bg-gradient-to-r from-sakura-400 to-lavender-400 hover:brightness-105 text-white font-extrabold text-sm shadow-soft transition active:scale-95 flex items-center gap-1.5 shrink-0 disabled:opacity-50">
+            <span class="hidden sm:inline">Send</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- FIREBASE + GEMINI AI + RESILIENT APP LOGIC            -->
+  <!-- ===================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInAnonymously,
+      signInWithCustomToken,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kawaiichat-default';
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = JSON.parse(__firebase_config);
+      }
+    } catch (e) {
+      firebaseConfig = null;
+    }
+    const apiKey = ""; // Canvas provides key at runtime for gemini-3-flash-preview
+
+    // Exact Mika-chan Angel PFP & App Icon (11201.png with graceful fallback)
+    const MIKA_ICON_URL = '11201.png';
+    const MIKA_FALLBACK_URL = 'https://placehold.co/256x256/ffe4ed/f43f85?text=Mika';
+    const AI_AVATAR_SVG = `<img src="${MIKA_ICON_URL}" alt="Mika-chan" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${MIKA_FALLBACK_URL}';" />`;
+
+    // 10 Cute Anime Girl SVG PFPs for User Accounts
+    const AVATARS = [
+      { id: 'sakura-girl', label: 'Sakura', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="32" fill="#ffe4ed"/><ellipse cx="32" cy="34" rx="18" ry="19" fill="#ff9ec2"/><circle cx="32" cy="35" r="14" fill="#ffe8d6"/><path d="M16 32c2-12 10-16 16-16s14 4 16 16c-5-5-10-7-16-7s-11 2-16 7z" fill="#ff6ba3"/><circle cx="26" cy="36" r="2.2" fill="#4a2c3a"/><circle cx="38" cy="36" r="2.2" fill="#4a2c3a"/><circle cx="26.7" cy="35.3" r="0.8" fill="#fff"/><circle cx="38.7" cy="35.3" r="0.8" fill="#fff"/><ellipse cx="22" cy="40" rx="2.8" ry="1.4" fill="#ff9ec2" opacity="0.7"/><ellipse cx="42" cy="40" rx="2.8" ry="1.4" fill="#ff9ec2" opacity="0.7"/><path d="M29 42q3 2.5 6 0" stroke="#e05a84" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M17 19l5 3-3 5-3-4z" fill="#fff"/><circle cx="20" cy="22" r="2" fill="#ffd166"/></svg>` },
+      { id: 'angel-mika', label: 'Angel Mika', svg: AI_AVATAR_SVG },
+      { id: 'sky-gamer', label: 'Aoi Gamer', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="32" fill="#e0f2fe"/><ellipse cx="32" cy="35" rx="18" ry="19" fill="#7dd3fc"/><circle cx="32" cy="35" r="14" fill="#ffebd9"/><path d="M16 32c2-13 10-17 16-17s14 4 16 17c-4-5-9-8-16-8s-12 3-16 8z" fill="#0284c7"/><circle cx="26" cy="36" r="2.2" fill="#1e3a5f"/><circle cx="38" cy="36" r="2.2" fill="#1e3a5f"/><circle cx="26.7" cy="35.3" r="0.8" fill="#fff"/><circle cx="38.7" cy="35.3" r="0.8" fill="#fff"/><ellipse cx="22" cy="40" rx="2.5" ry="1.2" fill="#ffa8c5" opacity="0.65"/><ellipse cx="42" cy="40" rx="2.5" ry="1.2" fill="#ffa8c5" opacity="0.65"/><path d="M29 42q3 3 6 0" stroke="#0284c7" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="12" y="29" width="6" height="12" rx="3" fill="#f472b6"/><rect x="46" y="29" width="6" height="12" rx="3" fill="#f472b6"/><path d="M15 29c0-10 34-10 34 0" fill="none" stroke="#f472b6" stroke-width="3"/></svg>` },
+      { id: 'silver-neko', label: 'Shiro Neko', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="32" fill="#f1f5f9"/><polygon points="18,26 14,11 28,18" fill="#cbd5e1"/><polygon points="46,26 50,11 36,18" fill="#cbd5e1"/><polygon points="19,23 17,15 25,19" fill="#fbcfe8"/><polygon points="45,23 47,15 39,19" fill="#fbcfe8"/><circle cx="32" cy="36" r="15" fill="#fff2e8"/><path d="M17 31c2-11 9-14 15-14s13 3 15 14c-5-4-10-6-15-6s-10 2-15 6z" fill="#cbd5e1"/><circle cx="26" cy="36" r="2.3" fill="#6366f1"/><circle cx="38" cy="36" r="2.3" fill="#6366f1"/><circle cx="26.7" cy="35.2" r="0.8" fill="#fff"/><circle cx="38.7" cy="35.2" r="0.8" fill="#fff"/><ellipse cx="21" cy="40" rx="2.8" ry="1.4" fill="#fbcfe8"/><ellipse cx="43" cy="40" rx="2.8" ry="1.4" fill="#fbcfe8"/><path d="M29 41.5q1.5 2 3 0q1.5 2 3 0" stroke="#f472b6" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` },
+      { id: 'lavender-girl', label: 'Lilac Idol', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="32" fill="#ede6ff"/><ellipse cx="32" cy="36" rx="19" ry="18" fill="#b497ff"/><circle cx="32" cy="35" r="14" fill="#fff0e5"/><path d="M16 31c1-12 9-17 16-17s15 5 16 17c-6-4-11-6-16-6s-10 2-16 6z" fill="#8f6bff"/><circle cx="26" cy="36" r="2.2" fill="#3a2c54"/><circle cx="38" cy="36" r="2.2" fill="#3a2c54"/><circle cx="26.7" cy="35.3" r="0.8" fill="#fff"/><circle cx="38.7" cy="35.3" r="0.8" fill="#fff"/><ellipse cx="22" cy="40" rx="2.6" ry="1.3" fill="#ffb3d1" opacity="0.75"/><ellipse cx="42" cy="40" rx="2.6" ry="1.3" fill="#ffb3d1" opacity="0.75"/><path d="M30 42.5q2 1.8 4 0" stroke="#8f6bff" stroke-width="1.8" fill="none" stroke-linecap="round"/><polygon points="44,18 46,22 50,22 47,25 48,29 44,26 40,29 41,25 38,22 42,22" fill="#ffe066"/></svg>` },
+      { id: 'blonde-tsundere', label: 'Mina', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="32" fill="#fef9c3"/><circle cx="15" cy="30" r="8" fill="#facc15"/><circle cx="49" cy="30" r="8" fill="#facc15"/><ellipse cx="32" cy="35" rx="16" ry="18" fill="#facc15"/><circle cx="32" cy="35" r="13.5" fill="#fff2e6"/><path d="M18 30c2-11 8-14 14-14s12 3 14 14c-4-4-9-6-14-6s-10 2-14 6z" fill="#eab308"/><circle cx="26.5" cy="35.5" r="2.2" fill="#0ea5e9"/><circle cx="37.5" cy="35.5" r="2.2" fill="#0ea5e9"/><circle cx="27.2" cy="34.8" r="0.8" fill="#fff"/><circle cx="38.2" cy="34.8" r="0.8" fill="#fff"/><ellipse cx="22.5" cy="39.5" rx="2.5" ry="1.2" fill="#fda4af" opacity="0.7"/><ellipse cx="41.5" cy="39.5" rx="2.5" ry="1.2" fill="#fda4af" opacity="0.7"/><path d="M30 42l2-1.5 2 1.5" stroke="#e11d74" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>` },
+      { id: 'emerald-mage', label: 'Emerald Mage', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="32" fill="#dcfce7"/><ellipse cx="32" cy="36" rx="18" ry="19" fill="#34d399"/><circle cx="32" cy="36" r="13.5" fill="#ffebd9"/><path d="M17 31c2-10 9-14 15-14s13 4 15 14c-5-4-10-6-15-6s-10 2-15 6z" fill="#10b981"/><path d="M10 23h44L32 7 10 23z" fill="#059669"/><rect x="18" y="20" width="28" height="3.5" rx="1.5" fill="#fde047"/><circle cx="26.5" cy="36.5" r="2.2" fill="#065f46"/><circle cx="37.5" cy="36.5" r="2.2" fill="#065f46"/><circle cx="27.2" cy="35.8" r="0.8" fill="#fff"/><circle cx="38.2" cy="35.8" r="0.8" fill="#fff"/><path d="M29 42q3 2 6 0" stroke="#059669" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>` },
+      { id: 'peach-girl', label: 'Hana', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="32" fill="#ffedd5"/><ellipse cx="32" cy="36" rx="18" ry="19" fill="#fdba74"/><circle cx="32" cy="35" r="14" fill="#fff2e6"/><path d="M16 31c2-12 9-16 16-16s14 4 16 16c-5-4-10-6-16-6s-11 2-16 6z" fill="#fb923c"/><circle cx="26" cy="36" r="2.2" fill="#4a2c1d"/><circle cx="38" cy="36" r="2.2" fill="#4a2c1d"/><circle cx="26.7" cy="35.3" r="0.8" fill="#fff"/><circle cx="38.7" cy="35.3" r="0.8" fill="#fff"/><ellipse cx="22" cy="40" rx="2.6" ry="1.3" fill="#ff9ec2" opacity="0.7"/><ellipse cx="42" cy="40" rx="2.6" ry="1.3" fill="#ff9ec2" opacity="0.7"/><path d="M29 42q3 2 6 0" stroke="#ea580c" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M32 14c3-3 7 0 4 4-3-4-7 0-4-4z" fill="#4ade80"/></svg>` },
+      { id: 'kitsune-girl', label: 'Kitsune', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="32" fill="#f3e8ff"/><polygon points="15,28 11,8 28,19" fill="#c084fc"/><polygon points="49,28 53,8 36,19" fill="#c084fc"/><polygon points="17,24 14,13 24,20" fill="#fde047"/><polygon points="47,24 50,13 40,20" fill="#fde047"/><ellipse cx="32" cy="36" rx="17" ry="17" fill="#a855f7"/><circle cx="32" cy="36" r="13.5" fill="#fff0e5"/><circle cx="26.5" cy="36" r="2.2" fill="#581c87"/><circle cx="37.5" cy="36" r="2.2" fill="#581c87"/><circle cx="27.2" cy="35.2" r="0.8" fill="#fff"/><circle cx="38.2" cy="35.2" r="0.8" fill="#fff"/><path d="M29 42q3 2 6 0" stroke="#9333ea" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>` },
+      { id: 'bunny-pink', label: 'Usagi', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="32" fill="#fce7f3"/><ellipse cx="23" cy="18" rx="5" ry="12" fill="#fff" transform="rotate(-12 23 18)"/><ellipse cx="41" cy="18" rx="5" ry="12" fill="#fff" transform="rotate(12 41 18)"/><ellipse cx="23" cy="18" rx="2.5" ry="8" fill="#f9a8d4" transform="rotate(-12 23 18)"/><ellipse cx="41" cy="18" rx="2.5" ry="8" fill="#f9a8d4" transform="rotate(12 41 18)"/><circle cx="32" cy="38" r="15" fill="#fff"/><circle cx="26" cy="37" r="2.2" fill="#475569"/><circle cx="38" cy="37" r="2.2" fill="#475569"/><ellipse cx="21" cy="41" rx="2.8" ry="1.4" fill="#f9a8d4"/><ellipse cx="43" cy="41" rx="2.8" ry="1.4" fill="#f9a8d4"/><path d="M30 42q2 2.2 4 0" stroke="#f43f85" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>` }
+    ];
+
+    const DEFAULT_ROOMS = [
+      { id: 'anime', name: 'Anime', icon: '🌸', description: 'Talk about anime, manga, waifus & seasonal shows!' },
+      { id: 'video-games', name: 'Video Games', icon: '🎮', description: 'PC, console, mobile gaming & squad ups!' },
+      { id: 'hollywood', name: 'Hollywood', icon: '🎬', description: 'Movies, series, trailers & celebrity buzz' },
+      { id: 'songs', name: 'Songs', icon: '🎵', description: 'Share playlists, J-Pop, Bollywood & vibes' },
+      { id: 'bakchodi', name: 'Bakchodi', icon: '😂', description: 'Pure fun, memes, roasting & random chaos' },
+      { id: '18-plus', name: '18+', icon: '🔞', description: 'Mature & respectful adult conversations only', ageGated: true },
+      { id: 'ai-chatbot', name: '@KawaiiAI ✨', icon: '✨', description: '1-on-1 with Mika-chan AI (live web search via Gemini)!', isAI: true }
+    ];
+
+    const QUICK_REACTIONS = ['❤️', '😂', '🔥', '🥺', '👍'];
+
+    const EMOJI_CATEGORIES = {
+      'Smileys': { icon: '😊', emojis: ['😀','😁','😂','🤣','😃','😄','😅','😆','😉','😊','😋','😎','😍','😘','🥰','😗','😙','😚','🙂','🤗','🤩','🤔','🙄','😏','😮','😴','😌','😛','😜','😝','🤤','😔','😕','🙃','😲','😢','😭','🤯','😱','🥵','🥶','😳','🤪','😠','🤫','🤭','🧐','🤓','😈'] },
+      'Cute': { icon: '💖', emojis: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','❣️','💕','💞','💓','💗','💖','💘','💝','🥺','🥹','🫶','✨','🌟','💫','⭐','🎀','🧸','🦋','🍓','🍑','🍰','🧁','🍡','🍭','🍦','🫧','💌'] },
+      'Anime': { icon: '🌸', emojis: ['🌸','🌺','🌼','🌷','🌹','🌻','💮','🍡','🍙','🍣','🍜','🍱','🍥','🍵','⛩️','🗻','🎏','🏮','🦊','🐱','🐰','🐼','🐻','🐣','🦄','🌙','☄️','⚡','🔥','💧','💢','💤'] },
+      'Games': { icon: '🎮', emojis: ['🎮','🕹️','👾','🎲','♟️','🎯','🏆','🥇','🥈','🥉','⚔️','🛡️','🏹','🔮','🎧','🎤','🎵','🎶','🎸','🎹','🥁','🎬','🍿','🎥','📺','💻','🚀'] },
+      'Fun': { icon: '🤪', emojis: ['🤪','🤡','💀','👻','👽','🤖','💩','🙈','🙉','🙊','🐸','🐶','🥳','🎉','🎊','🎁','🎈','💯','💥','👀','🧠','🫡','🫠','🥴','✌️','🤞','🤘','👋','🙏'] }
+    };
+
+    // App State
+    let app = null, auth = null, db = null;
+    let useLocalMode = false;
+    let localMessages = [];
+    let currentUser = null;
+    let userProfile = { name: '', email: '', avatarId: AVATARS[0].id, customPhotoUrl: '', googlePhotoUrl: '' };
+    let rooms = [...DEFAULT_ROOMS];
+    let activeRoomId = 'anime';
+    let ageConfirmed = false;
+    let pendingRoomId = null;
+    let soundEnabled = true;
+    let hasPickedPfp = false;
+    let currentEmojiCat = 'Smileys';
+    let unsubRooms = null, unsubMessages = null, unsubPresence = null;
+    let lastMsgCount = 0;
+
+    // DOM References
+    const el = (id) => document.getElementById(id);
+    const authModal = el('auth-modal');
+    const authForm = el('auth-form');
+    const googleSigninBtn = el('google-signin-btn');
+    const displayNameInput = el('display-name-input');
+    const joinChatBtn = el('join-chat-btn');
+    const authError = el('auth-error');
+
+    const profileModal = el('profile-modal');
+    const profileModalTitle = el('profile-modal-title');
+    const openProfileBtn = el('open-profile-btn');
+    const closeProfileBtn = el('close-profile-btn');
+    const skipProfileBtn = el('skip-profile-btn');
+    const profileModalAvatar = el('profile-modal-avatar');
+    const profileModalName = el('profile-modal-name');
+    const profileModalEmail = el('profile-modal-email');
+    const profileNameInput = el('profile-name-input');
+    const profileAvatarGrid = el('profile-avatar-grid');
+    const customPfpInput = el('custom-pfp-input');
+    const useGooglePhotoBtn = el('use-google-photo-btn');
+    const saveProfileBtn = el('save-profile-btn');
+
+    const appShell = el('app-shell');
+    const sidebar = el('sidebar');
+    const sidebarBackdrop = el('sidebar-backdrop');
+    const roomListEl = el('room-list');
+    const activeRoomIcon = el('active-room-icon');
+    const activeRoomTitle = el('active-room-title');
+    const activeRoomDesc = el('active-room-desc');
+    const msgCountPill = el('msg-count-pill');
+    const messagesFeed = el('messages-feed');
+    const aiTypingIndicator = el('ai-typing-indicator');
+    const syncModeBadge = el('sync-mode-badge');
+    const onlineCountBadge = el('online-count-badge');
+
+    const messageForm = el('message-form');
+    const messageInput = el('message-input');
+    const clearInputBtn = el('clear-input-btn');
+    const sendBtn = el('send-btn');
+
+    const mentionPopup = el('mention-popup');
+    const mentionMikaOption = el('mention-mika-option');
+    const tagMikaChip = el('tag-mika-chip');
+
+    const emojiToggleBtn = el('emoji-toggle-btn');
+    const emojiPopover = el('emoji-picker-popover');
+    const emojiSearchInput = el('emoji-search-input');
+    const emojiCategoryTabs = el('emoji-category-tabs');
+    const emojiGrid = el('emoji-grid');
+
+    const ageGateModal = el('age-gate-modal');
+    const createRoomModal = el('create-room-modal');
+    const createRoomForm = el('create-room-form');
+
+    // Helpers
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function getAvatarHtml(avatarIdOrUrl) {
+      if (avatarIdOrUrl === 'ai-bot') return AI_AVATAR_SVG;
+      if (typeof avatarIdOrUrl === 'string' && (avatarIdOrUrl.startsWith('data:image/') || avatarIdOrUrl.startsWith('http'))) {
+        return `<img src="${escapeHtml(avatarIdOrUrl)}" alt="PFP" class="w-full h-full object-cover" />`;
+      }
+      const found = AVATARS.find(a => a.id === avatarIdOrUrl) || AVATARS[0];
+      return found.svg;
+    }
+
+    function getMyCurrentAvatar() {
+      return userProfile.customPhotoUrl || userProfile.avatarId || AVATARS[0].id;
+    }
+
+    function showToast(text, icon = '🌸') {
+      const toast = el('toast');
+      el('toast-icon').textContent = icon;
+      el('toast-text').textContent = text;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function formatSimpleMarkdown(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+      safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      const lines = safe.split('\n');
+      let out = '', inList = false;
+      for (const line of lines) {
+        if (/^(\*|-)\s+/.test(line.trim())) {
+          if (!inList) { out += '<ul>'; inList = true; }
+          out += `<li>${line.trim().replace(/^(\*|-)\s+/, '')}</li>`;
+        } else {
+          if (inList) { out += '</ul>'; inList = false; }
+          if (line.trim()) out += `<p>${line}</p>`;
+        }
+      }
+      if (inList) out += '</ul>';
+      return out || safe;
+    }
+
+    function formatTime(ts) {
+      if (!ts) return 'now';
+      const d = typeof ts?.toDate === 'function' ? ts.toDate() : new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function slugify(str) {
+      return str.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').slice(0, 24);
+    }
+
+    function setMobileSidebar(open) {
+      sidebar.classList.toggle('-translate-x-full', !open);
+      sidebarBackdrop.classList.toggle('hidden', !open);
+    }
+
+    function initMascots() {
+      el('auth-mascot-wrap').innerHTML = AI_AVATAR_SVG;
+      el('sidebar-brand-mascot').innerHTML = AI_AVATAR_SVG;
+      el('sidebar-ai-pfp').innerHTML = AI_AVATAR_SVG;
+      el('typing-ai-pfp').innerHTML = AI_AVATAR_SVG;
+      el('mention-ai-pfp').innerHTML = AI_AVATAR_SVG;
+    }
+
+    // Profile / Change PFP Modal (Post-Login Only)
+    let draftAvatarId = AVATARS[0].id;
+    let draftCustomPhoto = '';
+
+    function renderProfileModalGrid() {
+      profileAvatarGrid.innerHTML = '';
+      AVATARS.forEach((av) => {
+        const selected = !draftCustomPhoto && draftAvatarId === av.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = av.label;
+        btn.className = `aspect-square rounded-2xl overflow-hidden border-2 transition transform hover:scale-105 ${
+          selected ? 'border-sakura-500 ring-2 ring-sakura-200 scale-105 shadow-md' : 'border-white shadow-sm opacity-85'
+        }`;
+        btn.innerHTML = av.svg;
+        btn.addEventListener('click', () => {
+          draftAvatarId = av.id;
+          draftCustomPhoto = '';
+          profileModalAvatar.innerHTML = av.svg;
+          renderProfileModalGrid();
+        });
+        profileAvatarGrid.appendChild(btn);
+      });
+    }
+
+    function openProfileModal(isOnboarding = false) {
+      draftAvatarId = userProfile.avatarId;
+      draftCustomPhoto = userProfile.customPhotoUrl || '';
+      profileModalTitle.textContent = isOnboarding ? 'Choose Your Anime PFP ✨' : 'My Profile & Anime PFP ✨';
+      profileModalAvatar.innerHTML = getAvatarHtml(draftCustomPhoto || draftAvatarId);
+      profileModalName.textContent = userProfile.name || 'Friend';
+      profileModalEmail.textContent = isOnboarding
+        ? 'Welcome! Pick an avatar or click Skip to jump in 🌸'
+        : (userProfile.email || 'Active session');
+      profileNameInput.value = userProfile.name || '';
+      useGooglePhotoBtn.classList.toggle('hidden', !userProfile.googlePhotoUrl);
+      saveProfileBtn.textContent = isOnboarding ? 'Save & Start Chatting 🌸' : 'Save Changes 🌸';
+      renderProfileModalGrid();
+      profileModal.classList.remove('hidden');
+      profileModal.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      hasPickedPfp = true;
+      profileModal.classList.add('hidden');
+      profileModal.classList.remove('flex');
+    }
+
+    openProfileBtn.addEventListener('click', () => openProfileModal(false));
+    closeProfileBtn.addEventListener('click', closeProfileModal);
+    skipProfileBtn.addEventListener('click', closeProfileModal);
+
+    useGooglePhotoBtn.addEventListener('click', () => {
+      if (!userProfile.googlePhotoUrl) return;
+      draftCustomPhoto = userProfile.googlePhotoUrl;
+      profileModalAvatar.innerHTML = getAvatarHtml(draftCustomPhoto);
+      renderProfileModalGrid();
+    });
+
+    customPfpInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 160;
+          canvas.height = 160;
+          canvas.getContext('2d').drawImage(img, 0, 0, 160, 160);
+          draftCustomPhoto = canvas.toDataURL('image/jpeg', 0.8);
+          profileModalAvatar.innerHTML = getAvatarHtml(draftCustomPhoto);
+          renderProfileModalGrid();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    saveProfileBtn.addEventListener('click', () => {
+      const newName = profileNameInput.value.trim();
+      if (newName) userProfile.name = newName;
+      userProfile.avatarId = draftAvatarId;
+      userProfile.customPhotoUrl = draftCustomPhoto;
+      el('user-avatar-display').innerHTML = getAvatarHtml(getMyCurrentAvatar());
+      el('user-name-display').textContent = userProfile.name;
+      closeProfileModal();
+      showToast('Profile & PFP saved!', '✨');
+    });
+
+    // Emoji Picker
+    function renderEmojiTabs() {
+      emojiCategoryTabs.innerHTML = '';
+      Object.entries(EMOJI_CATEGORIES).forEach(([cat, data]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = cat === currentEmojiCat && !emojiSearchInput.value.trim();
+        btn.className = `px-2 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap flex items-center gap-1 transition ${
+          active ? 'bg-sakura-400 text-white shadow-sm' : 'bg-white text-slate-500 hover:bg-sakura-100'
+        }`;
+        btn.innerHTML = `<span>${data.icon}</span><span>${cat}</span>`;
+        btn.addEventListener('click', () => {
+          currentEmojiCat = cat;
+          emojiSearchInput.value = '';
+          renderEmojiTabs();
+          renderEmojiGrid();
+        });
+        emojiCategoryTabs.appendChild(btn);
+      });
+    }
+
+    function insertTextAtCursor(str) {
+      const start = messageInput.selectionStart ?? messageInput.value.length;
+      const end = messageInput.selectionEnd ?? messageInput.value.length;
+      const val = messageInput.value;
+      messageInput.value = val.slice(0, start) + str + val.slice(end);
+      messageInput.focus();
+      messageInput.setSelectionRange(start + str.length, start + str.length);
+      clearInputBtn.classList.toggle('hidden', !messageInput.value.length);
+    }
+
+    function renderEmojiGrid() {
+      const q = emojiSearchInput.value.trim().toLowerCase();
+      let list = [];
+      if (q) {
+        Object.entries(EMOJI_CATEGORIES).forEach(([cat, data]) => {
+          if (cat.toLowerCase().includes(q)) list.push(...data.emojis);
+        });
+        if (!list.length) Object.values(EMOJI_CATEGORIES).forEach(data => list.push(...data.emojis));
+      } else {
+        list = EMOJI_CATEGORIES[currentEmojiCat]?.emojis || [];
+      }
+      emojiGrid.innerHTML = '';
+      list.forEach((em) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = em;
+        btn.className = 'emoji-btn w-9 h-9 rounded-xl hover:bg-sakura-100 flex items-center justify-center transition';
+        btn.addEventListener('click', () => insertTextAtCursor(em));
+        emojiGrid.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll('.quick-emoji-btn').forEach(btn => {
+      btn.addEventListener('click', () => insertTextAtCursor(btn.dataset.emoji));
+    });
+
+    emojiToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      emojiPopover.classList.toggle('hidden');
+      if (!emojiPopover.classList.contains('hidden')) {
+        renderEmojiTabs();
+        renderEmojiGrid();
+      }
+    });
+    emojiSearchInput.addEventListener('input', renderEmojiGrid);
+    document.addEventListener('click', (e) => {
+      if (!emojiPopover.contains(e.target) && e.target !== emojiToggleBtn) {
+        emojiPopover.classList.add('hidden');
+      }
+    });
+
+    // Rooms
+    function renderRooms() {
+      roomListEl.innerHTML = '';
+      rooms.forEach((room) => {
+        const isActive = room.id === activeRoomId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-sm font-bold transition ${
+          isActive ? 'bg-gradient-to-r from-sakura-400 to-lavender-400 text-white shadow-soft' : 'text-slate-600 hover:bg-sakura-50'
+        }`;
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-xl flex items-center justify-center text-base shrink-0 overflow-hidden ${isActive ? 'bg-white/25' : 'bg-sakura-100/70'}">
+            ${room.isAI ? AI_AVATAR_SVG : escapeHtml(room.icon || '💬')}
+          </span>
+          <span class="truncate flex-1 text-left">${escapeHtml(room.name)}</span>
+          ${room.ageGated ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/25 text-white' : 'bg-rose-100 text-rose-500'}">18+</span>` : ''}
+          ${room.isAI ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/25 text-white' : 'bg-lavender-100 text-purple-600'}">AI</span>` : ''}
+        `;
+        btn.addEventListener('click', () => switchRoom(room.id));
+        roomListEl.appendChild(btn);
+      });
+
+      const current = rooms.find(r => r.id === activeRoomId) || rooms[0];
+      if (current) {
+        activeRoomIcon.innerHTML = current.isAI ? AI_AVATAR_SVG : escapeHtml(current.icon || '💬');
+        activeRoomTitle.textContent = current.name;
+        activeRoomDesc.textContent = current.description || 'Live community room';
+        messageInput.placeholder = current.isAI
+          ? 'Ask Mika-chan AI anything (live web search enabled!)...'
+          : `Message ${current.name}... (tag @Mika-chan for AI)`;
+      }
+    }
+
+    function switchRoom(roomId) {
+      const target = rooms.find(r => r.id === roomId);
+      if (!target) return;
+      if (target.ageGated && !ageConfirmed) {
+        pendingRoomId = roomId;
+        ageGateModal.classList.remove('hidden');
+        ageGateModal.classList.add('flex');
+        return;
+      }
+      if (activeRoomId !== roomId) {
+        activeRoomId = roomId;
+        lastMsgCount = 0;
+        renderRooms();
+        loadMessagesForActiveRoom();
+      }
+      setMobileSidebar(false);
+    }
+
+    el('age-cancel-btn').addEventListener('click', () => {
+      pendingRoomId = null;
+      ageGateModal.classList.add('hidden');
+      ageGateModal.classList.remove('flex');
+    });
+    el('age-confirm-btn').addEventListener('click', () => {
+      ageConfirmed = true;
+      ageGateModal.classList.add('hidden');
+      ageGateModal.classList.remove('flex');
+      if (pendingRoomId) {
+        const id = pendingRoomId;
+        pendingRoomId = null;
+        switchRoom(id);
+        showToast('Entered 18+ room. Be respectful!', '🔞');
+      }
+    });
+    el('quick-ai-btn').addEventListener('click', () => switchRoom('ai-chatbot'));
+
+    // Messages Rendering
+    function renderMessages(list) {
+      msgCountPill.textContent = `${list.length} ${list.length === 1 ? 'msg' : 'msgs'}`;
+
+      if (!list.length) {
+        const room = rooms.find(r => r.id === activeRoomId);
+        messagesFeed.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-6">
+            <div class="w-20 h-20 rounded-full bg-sakura-100 border-4 border-white shadow-kawaii flex items-center justify-center text-3xl mb-3 overflow-hidden">
+              ${room?.isAI ? AI_AVATAR_SVG : escapeHtml(room?.icon || '🌸')}
+            </div>
+            <h3 class="font-display font-extrabold text-lg text-slate-700">
+              Welcome to ${escapeHtml(room?.name || activeRoomId)}!
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-sm mt-1 font-semibold">
+              ${room?.isAI
+                ? 'Ask me anything about anime, games, movies, music, or live web info! I\'m Mika-chan AI ✨'
+                : 'Send the first cute message or tag @Mika-chan to chat with AI in this room!'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      list.forEach((msg) => {
+        const isMe = currentUser && msg.senderId === currentUser.uid && !msg.isAI;
+        const isAI = !!msg.isAI;
+
+        const row = document.createElement('div');
+        row.className = `msg-pop group flex items-end gap-2.5 ${isMe ? 'flex-row-reverse' : 'flex-row'}`;
+
+        const avatarEl = document.createElement('div');
+        avatarEl.className = 'w-9 h-9 rounded-2xl border-2 border-white shadow-sm overflow-hidden shrink-0 bg-sakura-100';
+        avatarEl.innerHTML = isAI ? AI_AVATAR_SVG : getAvatarHtml(msg.senderAvatar);
+
+        const col = document.createElement('div');
+        col.className = `max-w-[82%] sm:max-w-[70%] flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
+
+        const meta = document.createElement('div');
+        meta.className = `flex items-center gap-2 mb-1 px-1 ${isMe ? 'flex-row-reverse' : 'flex-row'}`;
+        meta.innerHTML = `
+          <span class="text-xs font-extrabold ${isAI ? 'text-purple-600' : 'text-slate-600'}">
+            ${isAI ? 'Mika-chan AI ✨' : (isMe ? 'You' : escapeHtml(msg.senderName || 'Friend'))}
+          </span>
+          <span class="text-[10px] font-bold text-slate-400">${escapeHtml(formatTime(msg.createdAt || msg.clientTime))}</span>
+        `;
+
+        const bubble = document.createElement('div');
+        bubble.className = `relative px-4 py-2.5 rounded-2xl text-sm font-semibold leading-relaxed break-words shadow-sm ${
+          isMe
+            ? 'bg-gradient-to-br from-sakura-400 to-pink-500 text-white rounded-br-sm'
+            : isAI
+              ? 'bg-gradient-to-br from-lavender-50 via-white to-skysoft-50 border-2 border-lavender-200 text-slate-700 rounded-bl-sm ai-content'
+              : 'bg-white border-2 border-sakura-100 text-slate-700 rounded-bl-sm'
+        }`;
+
+        if (isAI) {
+          bubble.innerHTML = formatSimpleMarkdown(msg.text || '');
+          if (Array.isArray(msg.sources) && msg.sources.length) {
+            const srcWrap = document.createElement('div');
+            srcWrap.className = 'mt-2 pt-2 border-t border-lavender-100 flex flex-wrap gap-1.5';
+            msg.sources.slice(0, 4).forEach(src => {
+              const a = document.createElement('a');
+              a.href = src.uri;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.className = 'text-[10px] px-2 py-0.5 rounded-full bg-lavender-100 hover:bg-lavender-200 text-purple-700 font-bold no-underline';
+              a.textContent = `🔗 ${src.title || 'Source'}`;
+              srcWrap.appendChild(a);
+            });
+            bubble.appendChild(srcWrap);
+          }
+        } else {
+          bubble.textContent = msg.text || '';
+        }
+
+        const actions = document.createElement('div');
+        actions.className = `flex items-center gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity ${isMe ? 'flex-row-reverse' : 'flex-row'}`;
+        QUICK_REACTIONS.forEach(emoji => {
+          const rBtn = document.createElement('button');
+          rBtn.type = 'button';
+          rBtn.textContent = emoji;
+          rBtn.className = 'w-6 h-6 rounded-full bg-white border border-sakura-100 hover:bg-sakura-50 text-xs flex items-center justify-center shadow-xs transition hover:scale-110';
+          rBtn.addEventListener('click', () => toggleReaction(msg, emoji));
+          actions.appendChild(rBtn);
+        });
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.title = 'Copy text';
+        copyBtn.textContent = '📋';
+        copyBtn.className = 'w-6 h-6 rounded-full bg-white border border-sakura-100 hover:bg-sakura-50 text-xs flex items-center justify-center shadow-xs transition';
+        copyBtn.addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = msg.text || '';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Copied!', '📋');
+        });
+        actions.appendChild(copyBtn);
+
+        const reactionsObj = msg.reactions || {};
+        const reactionKeys = Object.keys(reactionsObj).filter(k => Array.isArray(reactionsObj[k]) && reactionsObj[k].length > 0);
+        const reactionsBar = document.createElement('div');
+        if (reactionKeys.length) {
+          reactionsBar.className = `flex flex-wrap gap-1 mt-1 ${isMe ? 'justify-end' : 'justify-start'}`;
+          reactionKeys.forEach(emoji => {
+            const users = reactionsObj[emoji];
+            const reactedByMe = currentUser && users.includes(currentUser.uid);
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = `reaction-pill px-2 py-0.5 rounded-full text-xs font-bold flex items-center gap-1 border ${
+              reactedByMe ? 'bg-sakura-100 border-sakura-300 text-sakura-600' : 'bg-white border-sakura-100 text-slate-600'
+            }`;
+            pill.innerHTML = `<span>${emoji}</span><span>${users.length}</span>`;
+            pill.addEventListener('click', () => toggleReaction(msg, emoji));
+            reactionsBar.appendChild(pill);
+          });
+        }
+
+        col.appendChild(meta);
+        col.appendChild(bubble);
+        if (reactionKeys.length) col.appendChild(reactionsBar);
+        col.appendChild(actions);
+
+        row.appendChild(avatarEl);
+        row.appendChild(col);
+        fragment.appendChild(row);
+      });
+
+      messagesFeed.innerHTML = '';
+      messagesFeed.appendChild(fragment);
+      messagesFeed.scrollTop = messagesFeed.scrollHeight;
+    }
+
+    async function saveMessage(msgData) {
+      const localObj = {
+        id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        ...msgData,
+        clientTime: Date.now()
+      };
+      if (!useLocalMode && db && auth?.currentUser) {
+        try {
+          const msgCol = collection(db, 'artifacts', appId, 'public', 'data', 'kawaii_messages');
+          await addDoc(msgCol, { ...msgData, createdAt: serverTimestamp(), clientTime: Date.now() });
+          return;
+        } catch (err) {
+          useLocalMode = true;
+          syncModeBadge.textContent = 'Local';
+        }
+      }
+      localMessages.push(localObj);
+      if (msgData.roomId === activeRoomId) {
+        renderMessages(localMessages.filter(m => m.roomId === activeRoomId));
+      }
+    }
+
+    async function toggleReaction(msg, emoji) {
+      if (!currentUser || !msg.id) return;
+      const reactions = JSON.parse(JSON.stringify(msg.reactions || {}));
+      if (!Array.isArray(reactions[emoji])) reactions[emoji] = [];
+      const idx = reactions[emoji].indexOf(currentUser.uid);
+      if (idx >= 0) reactions[emoji].splice(idx, 1);
+      else reactions[emoji].push(currentUser.uid);
+
+      if (!useLocalMode && db && auth?.currentUser && !String(msg.id).startsWith('local-')) {
+        try {
+          const msgRef = doc(db, 'artifacts', appId, 'public', 'data', 'kawaii_messages', msg.id);
+          await updateDoc(msgRef, { reactions });
+          return;
+        } catch (e) {}
+      }
+      const target = localMessages.find(m => m.id === msg.id);
+      if (target) {
+        target.reactions = reactions;
+        renderMessages(localMessages.filter(m => m.roomId === activeRoomId));
+      }
+    }
+
+    // Gemini API with Google Search Grounding
+    async function askGeminiAI(userPrompt, roomId) {
+      aiTypingIndicator.classList.remove('hidden');
+      messagesFeed.scrollTop = messagesFeed.scrollHeight;
+
+      const systemPrompt = "You are Mika-chan AI, a cute, cheerful, helpful anime-inspired bestie (Asuna / Stacia vibes from SAO) inside KawaiiChat. Use friendly emojis occasionally (🌸✨🎮), keep replies concise and fun, and provide accurate, up-to-date answers using Google Search grounding when needed.";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        tools: [{ google_search: {} }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      let replyText = "Gomen ne! I couldn't connect to the internet right now. Try asking again in a moment 🥺";
+      let sources = [];
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const candidate = data.candidates?.[0];
+          const text = candidate?.content?.parts?.[0]?.text;
+          if (text) {
+            replyText = text;
+            const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
+            sources = attributions
+              .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+              .filter(s => s.uri && s.title);
+          }
+          break;
+        } catch (err) {
+          if (attempt < 2) await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+        }
+      }
+
+      aiTypingIndicator.classList.add('hidden');
+      await saveMessage({
+        roomId,
+        text: replyText,
+        sources,
+        isAI: true,
+        senderId: 'mika-ai',
+        senderName: 'Mika-chan AI',
+        senderAvatar: 'ai-bot',
+        reactions: {}
+      });
+    }
+
+    // Load Rooms / Messages (Firestore with instant local fallback)
+    function loadMessagesForActiveRoom() {
+      if (useLocalMode || !db || !auth?.currentUser) {
+        renderMessages(localMessages.filter(m => m.roomId === activeRoomId));
+        return;
+      }
+      if (unsubMessages) unsubMessages();
+      try {
+        const msgCol = collection(db, 'artifacts', appId, 'public', 'data', 'kawaii_messages');
+        unsubMessages = onSnapshot(
+          msgCol,
+          (snap) => {
+            const list = [];
+            snap.forEach(docSnap => {
+              const d = docSnap.data();
+              if (d.roomId === activeRoomId) list.push({ id: docSnap.id, ...d });
+            });
+            list.sort((a, b) => {
+              const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.clientTime || 0);
+              const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.clientTime || 0);
+              return tA - tB;
+            });
+            if (lastMsgCount > 0 && list.length > lastMsgCount) {
+              const latest = list[list.length - 1];
+              if (latest.senderId !== currentUser?.uid) playChime();
+            }
+            lastMsgCount = list.length;
+            renderMessages(list);
+          },
+          () => {
+            useLocalMode = true;
+            syncModeBadge.textContent = 'Local';
+            renderMessages(localMessages.filter(m => m.roomId === activeRoomId));
+          }
+        );
+      } catch (e) {
+        useLocalMode = true;
+        syncModeBadge.textContent = 'Local';
+        renderMessages(localMessages.filter(m => m.roomId === activeRoomId));
+      }
+    }
+
+    function subscribeToRooms() {
+      if (useLocalMode || !db || !auth?.currentUser) return;
+      try {
+        const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'kawaii_rooms');
+        if (unsubRooms) unsubRooms();
+        unsubRooms = onSnapshot(
+          roomsCol,
+          (snap) => {
+            const map = new Map();
+            DEFAULT_ROOMS.forEach(r => map.set(r.id, r));
+            snap.forEach(docSnap => {
+              const d = docSnap.data();
+              map.set(docSnap.id, {
+                id: docSnap.id,
+                name: d.name || docSnap.id,
+                icon: d.icon || '💬',
+                description: d.description || 'Community room',
+                ageGated: !!d.ageGated,
+                isAI: !!d.isAI
+              });
+            });
+            rooms = Array.from(map.values());
+            renderRooms();
+          },
+          () => {}
+        );
+      } catch (e) {}
+    }
+
+    function subscribeToPresence() {
+      if (useLocalMode || !db || !auth?.currentUser) {
+        onlineCountBadge.textContent = '1 online';
+        return;
+      }
+      try {
+        const presRef = doc(db, 'artifacts', appId, 'public', 'data', 'kawaii_presence', currentUser.uid);
+        setDoc(presRef, { name: userProfile.name, lastActive: serverTimestamp(), clientTime: Date.now() }).catch(() => {});
+        const presCol = collection(db, 'artifacts', appId, 'public', 'data', 'kawaii_presence');
+        if (unsubPresence) unsubPresence();
+        unsubPresence = onSnapshot(presCol, (snap) => {
+          onlineCountBadge.textContent = `${Math.max(1, snap.size)} online`;
+        }, () => {});
+      } catch (e) {}
+    }
+
+    // Enter App (ALWAYS succeeds)
+    function enterApp() {
+      authModal.classList.add('hidden');
+      appShell.classList.remove('hidden');
+      el('user-avatar-display').innerHTML = getAvatarHtml(getMyCurrentAvatar());
+      el('user-name-display').textContent = userProfile.name || 'AnimeFan';
+      el('user-email-display').textContent = userProfile.email || 'Tap to change PFP ✨';
+      syncModeBadge.textContent = useLocalMode ? 'Local' : 'Live';
+      renderRooms();
+      subscribeToRooms();
+      loadMessagesForActiveRoom();
+      subscribeToPresence();
+
+      if (!hasPickedPfp) {
+        setTimeout(() => openProfileModal(true), 200);
+      }
+    }
+
+    // 1. Google / Gmail Sign-In (with friendly fallback)
+    googleSigninBtn.addEventListener('click', async () => {
+      authError.classList.add('hidden');
+      if (!auth) {
+        authError.textContent = 'Google sign-in is unavailable in this preview. Type a nickname below and click "Enter KawaiiChat ✨"!';
+        authError.classList.remove('hidden');
+        displayNameInput.focus();
+        return;
+      }
+      googleSigninBtn.disabled = true;
+      try {
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        currentUser = user;
+        useLocalMode = false;
+        userProfile.name = user.displayName || user.email?.split('@')[0] || 'AnimeFan';
+        userProfile.email = user.email || '';
+        userProfile.googlePhotoUrl = user.photoURL || '';
+        enterApp();
+        showToast(`Welcome, ${userProfile.name}!`, '🌸');
+      } catch (err) {
+        authError.textContent = 'Google popup was blocked or unauthorized in this preview. Enter a nickname below to jump right in!';
+        authError.classList.remove('hidden');
+        displayNameInput.focus();
+      } finally {
+        googleSigninBtn.disabled = false;
+      }
+    });
+
+    // 2. Nickname / Email Login (100% reliable entry)
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.classList.add('hidden');
+      const raw = displayNameInput.value.trim();
+      if (!raw) {
+        displayNameInput.focus();
+        showToast('Please enter a cute nickname!', '🌸');
+        return;
+      }
+
+      if (raw.includes('@')) {
+        userProfile.email = raw;
+        userProfile.name = raw.split('@')[0] || 'AnimeFan';
+      } else {
+        userProfile.name = raw;
+      }
+
+      joinChatBtn.disabled = true;
+      try {
+        if (auth && !auth.currentUser) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        }
+        if (auth?.currentUser) {
+          currentUser = auth.currentUser;
+          useLocalMode = false;
+        } else {
+          throw new Error('No Firebase auth user');
+        }
+      } catch (err) {
+        // Guaranteed local fallback so user is NEVER stuck
+        useLocalMode = true;
+        currentUser = { uid: 'guest-' + Math.random().toString(36).slice(2, 10) };
+      } finally {
+        joinChatBtn.disabled = false;
+      }
+
+      enterApp();
+      showToast(`Kon'nichiwa, ${userProfile.name}!`, '🌸');
+    });
+
+    // Message Send
+    messageForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text || !currentUser) return;
+
+      const roomId = activeRoomId;
+      const room = rooms.find(r => r.id === roomId);
+      messageInput.value = '';
+      messageInput.style.height = 'auto';
+      clearInputBtn.classList.add('hidden');
+      mentionPopup.classList.add('hidden');
+      sendBtn.disabled = true;
+
+      try {
+        await saveMessage({
+          roomId,
+          text,
+          senderId: currentUser.uid,
+          senderName: userProfile.name,
+          senderAvatar: getMyCurrentAvatar(),
+          isAI: false,
+          reactions: {}
+        });
+
+        if (room?.isAI || /(^|\s)@(mika-?chan|mika|ai)\b/i.test(text)) {
+          const cleanPrompt = text.replace(/@(mika-?chan|mika|ai)\b/gi, '').trim() || text;
+          askGeminiAI(cleanPrompt, roomId);
+        }
+      } finally {
+        sendBtn.disabled = false;
+        messageInput.focus();
+      }
+    });
+
+    // @Mika-chan Tag Chip & Autocomplete Popup
+    function insertMikaTag() {
+      const val = messageInput.value;
+      if (/@(mika-?chan|mika)\b/i.test(val)) {
+        messageInput.focus();
+        return;
+      }
+      messageInput.value = val.endsWith('@')
+        ? val + 'Mika-chan '
+        : (val && !val.endsWith(' ') ? val + ' @Mika-chan ' : val + '@Mika-chan ');
+      mentionPopup.classList.add('hidden');
+      clearInputBtn.classList.toggle('hidden', !messageInput.value.length);
+      messageInput.focus();
+    }
+    tagMikaChip.addEventListener('click', insertMikaTag);
+    mentionMikaOption.addEventListener('click', insertMikaTag);
+
+    messageInput.addEventListener('input', () => {
+      messageInput.style.height = 'auto';
+      messageInput.style.height = Math.min(messageInput.scrollHeight, 112) + 'px';
+      clearInputBtn.classList.toggle('hidden', !messageInput.value.length);
+      const showMention = /(^|\s)@[a-zA-Z-]*$/.test(messageInput.value);
+      mentionPopup.classList.toggle('hidden', !showMention);
+    });
+    messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        messageForm.requestSubmit();
+      }
+    });
+    clearInputBtn.addEventListener('click', () => {
+      messageInput.value = '';
+      messageInput.style.height = 'auto';
+      clearInputBtn.classList.add('hidden');
+      messageInput.focus();
+    });
+
+    // Create Custom Room
+    el('open-create-room-btn').addEventListener('click', () => {
+      createRoomModal.classList.remove('hidden');
+      createRoomModal.classList.add('flex');
+      el('new-room-name').focus();
+    });
+    el('close-create-room-btn').addEventListener('click', () => {
+      createRoomModal.classList.add('hidden');
+      createRoomModal.classList.remove('flex');
+    });
+    createRoomForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawName = el('new-room-name').value.trim();
+      const id = slugify(rawName);
+      if (!id) return;
+      const icon = el('new-room-icon').value.trim() || '💬';
+      const desc = el('new-room-desc').value.trim() || 'Community room';
+
+      if (!useLocalMode && db && auth?.currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'kawaii_rooms', id), {
+            name: rawName, icon, description: desc, createdBy: currentUser.uid, createdAt: serverTimestamp()
+          });
+        } catch (err) {}
+      } else {
+        rooms.push({ id, name: rawName, icon, description: desc });
+      }
+      createRoomForm.reset();
+      createRoomModal.classList.add('hidden');
+      createRoomModal.classList.remove('flex');
+      activeRoomId = id;
+      renderRooms();
+      loadMessagesForActiveRoom();
+      showToast(`Created ${rawName}!`, icon);
+    });
+
+    // Sound Toggle & Sign Out
+    el('sound-toggle-btn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      el('sound-toggle-btn').textContent = soundEnabled ? '🔔' : '🔕';
+      showToast(soundEnabled ? 'Sounds on' : 'Sounds muted', soundEnabled ? '🔔' : '🔕');
+    });
+
+    el('sign-out-btn').addEventListener('click', async () => {
+      try {
+        if (unsubRooms) unsubRooms();
+        if (unsubMessages) unsubMessages();
+        if (unsubPresence) unsubPresence();
+        if (auth?.currentUser) await signOut(auth);
+      } catch (e) {}
+      currentUser = null;
+      userProfile = { name: '', email: '', avatarId: AVATARS[0].id, customPhotoUrl: '', googlePhotoUrl: '' };
+      hasPickedPfp = false;
+      appShell.classList.add('hidden');
+      authModal.classList.remove('hidden');
+      displayNameInput.value = '';
+      showToast('See you soon!', '👋');
+    });
+
+    // Mobile Sidebar
+    el('open-sidebar-btn').addEventListener('click', () => setMobileSidebar(true));
+    el('close-sidebar-btn').addEventListener('click', () => setMobileSidebar(false));
+    sidebarBackdrop.addEventListener('click', () => setMobileSidebar(false));
+
+    // Safe Firebase Initialization
+    function initFirebaseSafe() {
+      if (!firebaseConfig) {
+        useLocalMode = true;
+        return;
+      }
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+      } catch (err) {
+        useLocalMode = true;
+      }
+    }
+
+    initMascots();
+    initFirebaseSafe();
+  </script>
+</body>
+</html>

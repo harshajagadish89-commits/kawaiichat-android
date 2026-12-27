@@ -1,0 +1,9 @@
+{
+  "appId": "com.kawaiichat.app",
+  "appName": "KawaiiChat",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
